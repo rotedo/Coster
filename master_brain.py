@@ -1,81 +1,44 @@
-import boto3
-import json
-import importlib
-import sys
+import boto3,json,requests
 
-# Keys load karo
-exec(open('main.py').read())
+def _keys():
+    k=json.loads(boto3.client('secretsmanager',
+        region_name='ap-southeast-2')
+        .get_secret_value(SecretId='Gemini-keys')
+        ['SecretString'])
+    return k
 
-# Agents import karo
-import backtester_agent
-import order_book_agent
-import chart_agent
-import news_agent
+def send_telegram(msg,token,chat):
+    requests.post(
+        f"https://api.telegram.org/bot{token}/sendMessage",
+        json={"chat_id":chat,"text":msg},timeout=5)
 
-def run_backtest(strategy, timeframe):
-    result = backtester_agent.run(
-        strategy=strategy,
-        timeframe=timeframe,
-        api_key=backtester_key
-    )
-    return result
-
-def run_order_book(symbol):
-    result = order_book_agent.run(
-        symbol=symbol,
-        api_key=order_book_key
-    )
-    return result
-
-def run_chart(symbol, timeframe):
-    result = chart_agent.run(
-        symbol=symbol,
-        timeframe=timeframe,
-        api_key=chart_key
-    )
-    return result
-
-def run_news(symbol):
-    result = news_agent.run(
-        symbol=symbol,
-        api_key=news_key
-    )
-    return result
-
-def send_telegram(message):
-    import requests
-    url = (
-        f"https://api.telegram.org"
-        f"/bot{telegram_token}"
-        f"/sendMessage"
-    )
-    requests.post(url, json={
-        "chat_id": telegram_chat_id,
-        "text": message
-    })
-
-def run_all(symbol, strategy, timeframe):
-    # Sab agents ek saath chalao
-    backtest = run_backtest(strategy, timeframe)
-    order    = run_order_book(symbol)
-    chart    = run_chart(symbol, timeframe)
-    news     = run_news(symbol)
-
-    # Result compile karo
-    result = {
-        "symbol"   : symbol,
-        "backtest" : backtest,
-        "order"    : order,
-        "chart"    : chart,
-        "news"     : news
-    }
-
-    # Telegram signal bhejo
-    send_telegram(
-        f"Signal Ready: {symbol}\n"
-        f"Strategy: {strategy}\n"
-        f"Backtest PnL: "
-        f"{backtest.get('total_pnl', 'N/A')}%"
-    )
-
-    return result
+def run(symbol,ob_data,ch_data,nw_data,
+        raw_data,api_key,tg_token,tg_chat):
+    import google.generativeai as genai
+    genai.configure(api_key=api_key)
+    model=genai.GenerativeModel('gemini-1.5-flash')
+    prompt=f"""You are Master Brain trading AI.
+Symbol: {symbol}
+Order Book Analysis: {json.dumps(ob_data)[:300]}
+Chart Analysis: {json.dumps(ch_data)[:300]}
+News Sentiment: {json.dumps(nw_data)[:200]}
+Raw Exchange Data: {json.dumps(raw_data)[:300]}
+Return ONLY valid JSON:
+{{"signal":"BUY/SELL/HOLD/WAIT",
+"entry":0.0,"sl":0.0,"target":0.0,
+"reason":"string","wait_level":0.0}}"""
+    res=model.generate_content(prompt)
+    txt=res.text.strip()
+    if "```" in txt:txt=txt.split("```")[1].replace("json","").strip()
+    try:parsed=json.loads(txt)
+    except:parsed={"signal":"HOLD","reason":"parse error"}
+    sig=parsed.get('signal')
+    if sig in ['BUY','SELL','WAIT']:
+        msg=(f"🚨 {symbol}: {sig}\n"
+             f"Entry: {parsed.get('entry')}\n"
+             f"SL: {parsed.get('sl')}\n"
+             f"Target: {parsed.get('target')}\n"
+             f"Reason: {parsed.get('reason')}")
+        send_telegram(msg,tg_token,tg_chat)
+    return parsed
+            
