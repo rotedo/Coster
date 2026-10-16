@@ -5,7 +5,7 @@ import json
 def run(symbol, api_key):
     # Gemini configure karo
     genai.configure(api_key=api_key)
-    model = genai.GenerativeModel('gemini-pro')
+    model = genai.GenerativeModel('gemini-1.5-flash')
 
     # Order book data fetch karo
     # (Binance free API)
