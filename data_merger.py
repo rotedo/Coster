@@ -2,40 +2,34 @@ import json
 import boto3
 from datetime import datetime
 
-s3     = boto3.client('s3')
-BUCKET = 'coaster-data'
+s3 = boto3.client('s3')
+BUCKET = 'coaster-crypto-data'
 
 def merge_and_save(symbol, data):
     merged = {
-        "symbol"   : symbol,
-        "timestamp": datetime.utcnow()
-                     .isoformat(),
+        "symbol" : symbol,
+        "timestamp" : datetime.utcnow().isoformat(),
         "exchanges": data,
-        "summary"  : {
-            "total_sources": len(
-                data.keys()
-            ),
+        "summary" : {
+            "total_sources": len(data.keys()),
             "success": len([
-                k for k, v
-                in data.items()
-                if 'error'
-                not in v
+                k for k, v in data.items()
+                if 'error' not in v
             ]),
             "failed": len([
-                k for k, v
-                in data.items()
+                k for k, v in data.items()
                 if 'error' in v
             ])
         }
     }
-
+    
     key = (
         f"orderbook/{symbol}/"
-        f"{datetime.utcnow()"
-        f".strftime('%Y%m%d_%H%M')}"
+        f"{datetime.utcnow()}"
+        f".strftime('%Y%m%d_%H%M')"
         f".json"
     )
-
+    
     s3.put_object(
         Bucket=BUCKET,
         Key=key,
@@ -50,5 +44,6 @@ def run(symbol):
     from exchange_collector import (
         collect_all
     )
-    raw  = collect_all(symbol)
+    raw = collect_all(symbol)
     return merge_and_save(symbol, raw)
+    
