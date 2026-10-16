@@ -4,7 +4,7 @@ import json
 
 def run(symbol, timeframe, api_key):
     genai.configure(api_key=api_key)
-    model = genai.GenerativeModel('gemini-pro')
+    model = genai.GenerativeModel('gemini-1.5-flash')
 
     # Binance se candle data
     url = (
