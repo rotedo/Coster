@@ -1,6 +1,0 @@
-streamlit
-google-generativeai
-requests
-boto3
-pandas
-numpy
