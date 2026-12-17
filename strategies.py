@@ -2,7 +2,7 @@
 import numpy as np
 from indicators import resample, ema, atr, rsi, supertrend, roll, prev, align
 
-FAMILIES = ["pullback", "breakout", "flip", "squeeze", "vwap", "exhaustion"]
+FAMILIES = ["pullback", "breakout", "flip", "squeeze", "vwap", "exhaustion", "momentum", "pumpfail", "rsiturn"]
 
 
 def prepare(a15):
@@ -20,6 +20,7 @@ def prepare(a15):
                 hh=prev(roll(h, 48, np.max)), ll=prev(roll(l, 48, np.min)),
                 tight=prev(sd) / np.maximum(prev(roll(np.nan_to_num(sd, nan=1.0), 120, np.median)), 1e-12),
                 chg=(c / prev(c, 24) - 1) * 100,
+                chg7=(c / prev(c, 168) - 1) * 100,
                 lo12=roll(l, 12, np.min), hi12=roll(h, 12, np.max))
 
 
@@ -45,4 +46,12 @@ def signals(f, family, side):
         return trend & above(f["vwap"]) & was_below(f["vwap"]) & ((f["e9"] - f["e21"]) * s > 0) & (f["vr"] > 1.5)
     if family == "exhaustion":    # big 24h move against us, then 1h turns (counter-trend)
         return (f["chg"] * -s > 15) & (f["st1"] == s) & (prev(f["st1"]) == -s)
+    if family == "momentum":      # already strong over 7 days vs BTC, new 48h break
+        level = f["hh"] if s > 0 else f["ll"]
+        return trend & ((f["chg7"] - f["btc7"]) * s > 15) & above(level) & was_below(level)
+    if family == "pumpfail":      # 20%+ move against us in 24h, then VWAP is lost (counter-trend)
+        return (f["chg"] * -s > 20) & green & above(f["vwap"]) & was_below(f["vwap"])
+    if family == "rsiturn":       # RSI leaves the extreme zone in trend direction
+        line = 50 - s * 20
+        return trend & ((f["rsi"] - line) * s > 0) & ((prev(f["rsi"]) - line) * s <= 0)
     raise ValueError(family)

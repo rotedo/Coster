@@ -61,6 +61,7 @@ def load():
         rows = [r for m in MONTHS for r in month(c + "USDT", m)]
         return c, np.array(rows) if len(rows) > 3000 else None
 
+    coins.append("BTC")   # market filter only, never traded
     with ThreadPoolExecutor(24) as ex:
         data = {c: a for c, a in ex.map(one, coins) if a is not None}
     return data, listed is not None

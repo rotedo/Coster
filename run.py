@@ -37,11 +37,13 @@ def simulate(a15, i, side, sl, tp, be):
     return bars[-1, 0] + 900, side * (bars[-1, 4] / entry - 1) - COST, False
 
 
-def trades_for(data, feats, family, side, slmult, be, minatr):
+def trades_for(data, feats, family, side, slmode, be, minatr, tp, btc):
     out = []
     for coin, a15 in data.items():
         f = feats[coin]
         sig = signals(f, family, side) & (f["datr"] >= minatr)
+        if btc:
+            sig &= f["btcst"] == side
         free = 0
         for k in np.flatnonzero(sig):
             start = f["t"][k] + 3600
@@ -50,8 +52,7 @@ def trades_for(data, feats, family, side, slmult, be, minatr):
             i = int(np.searchsorted(a15[:, 0], start))
             if i >= len(a15) - HOLD or a15[i, 0] != start:
                 continue
-            sl = float(np.clip(slmult * f["atr"][k] / f["c"][k], 0.025, 0.05))
-            tp = 0.10
+            sl = float(np.clip(slmode * f["atr"][k] / f["c"][k], 0.025, 0.05)) if slmode >= 1 else slmode
             end, net, hit = simulate(a15, i, side, sl, tp, be)
             free = end
             out.append((start, end, net, hit, tp / sl, float(np.nan_to_num(f["vr"][k])), coin, side))
@@ -88,21 +89,27 @@ def stats(trades, window):
 
 
 def main(data, listed_ok):
-    feats = {c: prepare(a) for c, a in data.items()}
+    data = dict(data)
+    b = prepare(data.pop("BTC"))
+    feats = {}
+    for c, a in data.items():
+        f = feats[c] = prepare(a)
+        i = np.clip(np.searchsorted(b["t"], f["t"], side="right") - 1, 0, None)
+        f["btcst"], f["btc7"] = b["st4"][i], b["chg7"][i]
     rows = []
-    grid = itertools.product(FAMILIES, (1, -1, 0), (1.5, 2.5), (0, 0.05), (0, 7))
+    grid = itertools.product(FAMILIES, (1, -1, 0), (1.5, 0.04, 0.05), (0, 0.06), (0, 7), (0.10, 0.15), (False, True))
     cache = {}
-    for fam, side, slm, be, atrmin in grid:
+    for fam, side, slm, be, atrmin, tp, btc in grid:
         sides = (1, -1) if side == 0 else (side,)
         tr = []
         for s in sides:
-            key = (fam, s, slm, be, atrmin)
+            key = (fam, s, slm, be, atrmin, tp, btc)
             if key not in cache:
                 cache[key] = trades_for(data, feats, *key)
             tr += cache[key]
         a, b = stats(tr, TRAIN), stats(tr, TEST)
         if a and b:
-            name = f"{fam} | {({1: 'long', -1: 'short', 0: 'both'})[side]} | SL {slm}xATR | C2C {'+5%' if be else 'no'} | dailyATR {atrmin}%+"
+            name = f"{fam} | {({1: 'long', -1: 'short', 0: 'both'})[side]} | SL {f'{slm}xATR' if slm >= 1 else f'{slm:.0%}'} | TP {tp:.0%} | C2C {f'+{be:.0%}' if be else 'no'} | dailyATR {atrmin}%+ | BTC filter {'on' if btc else 'off'}"
             rows.append((name, fam, a, b))
 
     # choose ONLY from the first 8 months: enough trades, profitable per trade, account not below start
@@ -129,6 +136,8 @@ def main(data, listed_ok):
     good = [r for r in picks if r[3]["bal"] >= START and r[3]["exp"] > 0]
     md += ["", f"Profitable in BOTH periods: {len(good)}",
            f"Highest signal win rate among chosen rules in check period: {max([r[3]['win'] for r in picks], default=0):.0f}%"]
+    md += ["", "## Closest rules, BUILD period only (for research)", *head]
+    md += [line(r[0], r[2]) for r in sorted([r for r in rows if r[2]["n"] >= 80], key=lambda r: -r[2]["exp"])[:10]]
     os.makedirs("results", exist_ok=True)
     open("results/report.md", "w").write("\n".join(md) + "\n")
     print("\n".join(md))
