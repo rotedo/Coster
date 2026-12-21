@@ -15,11 +15,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install numpy
-      - run: python -u sqz/atr.py
+      - run: python -u sqz/boom.py
       - name: Save result
         run: |
           git config user.name "backtest-bot"
           git config user.email "backtest-bot@users.noreply.github.com"
-          git add results/atr.md
+          git add results/boom.md
           git commit -m "sqz result [skip ci]" || exit 0
           git pull --rebase origin sqz5m && git push origin HEAD:sqz5m
