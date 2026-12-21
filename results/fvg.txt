@@ -1,0 +1,9 @@
+ETH bull gap 1417.8 - 1423.06 made 17 Dec 03:30 PM | touch 18 Dec 07:30 AM | extreme 1414.28 18 Dec 07:30 AM fill 100% | CISD 18 Dec 07:30 PM close 1461.27 level 1452.44 | reversal 11.93% (12.7 ATR) till 19 Dec 12:30 PM
+BTC bear gap 47073.2 - 47208.0 made 14 Dec 01:30 PM | touch 14 Dec 06:30 PM | extreme 47280.1 14 Dec 08:30 PM fill 100% | CISD 14 Dec 10:30 PM close 46529.7 level 46640.7 | reversal 7.66% (9.5 ATR) till 15 Dec 11:30 AM
+ETH bear gap 1463.56 - 1470.5 made 14 Dec 02:30 PM | touch 14 Dec 08:30 PM | extreme 1474.49 14 Dec 08:30 PM fill 100% | CISD 14 Dec 09:30 PM close 1447.91 level 1449.78 | reversal 8.44% (9.0 ATR) till 15 Dec 01:30 PM
+BTC bear gap 45275.5 - 45572.9 made 15 Dec 07:30 PM | touch 15 Dec 11:30 PM | extreme 45848.2 15 Dec 11:30 PM fill 100% | CISD 16 Dec 04:30 AM close 44281.3 level 44975.6 | reversal 7.33% (5.6 ATR) till 16 Dec 11:30 PM
+BTC bear gap 47872.1 - 48121.4 made 13 Dec 03:30 PM | touch 13 Dec 06:30 PM | extreme 48166.2 13 Dec 11:30 PM fill 100% | CISD 14 Dec 04:30 AM close 47575.1 level 47644.9 | reversal 3.59% (5.0 ATR) till 14 Dec 11:30 PM
+XAU bear gap 3663.36 - 3673.67 made 21 Dec 07:30 AM | touch 21 Dec 09:30 AM | extreme 3675.62 21 Dec 09:30 AM fill 100% | CISD 21 Dec 01:30 PM close 3651.2 level 3655.94 | reversal 0.98% (4.7 ATR) till 21 Dec 05:30 PM
+ETH bear gap 1466.5 - 1469.52 made 12 Dec 09:30 PM | touch 13 Dec 02:30 AM | extreme 1471.0 13 Dec 03:30 AM fill 100% | CISD 13 Dec 04:30 AM close 1457.51 level 1462.43 | reversal 1.36% (2.8 ATR) till 13 Dec 04:30 AM
+ETH bear gap 1388.11 - 1414.08 made 15 Dec 03:30 AM | touch 15 Dec 05:30 AM | extreme 1423.24 15 Dec 11:30 PM fill 100% | CISD 16 Dec 04:30 AM close 1380.61 level 1384.31 | reversal 3.37% (2.6 ATR) till 16 Dec 05:30 AM
+total 12
