@@ -257,4 +257,5 @@ def main():
     print("\n".join(md))
 
 
-main()
+if __name__ == "__main__":
+    main()
